@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CBS 2.0 - PID | Nábor</title>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&family=Syne:wght@800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            --card: rgba(255, 255, 255, 0.95);
+            --text-main: #1d1d1f;
+            --text-sub: #495057;
+            --pid-red: #E30613;
+            --border: rgba(0,0,0,0.08);
+            --btn-roblox: #000000;
+            --btn-roblox-text: #ffffff;
+        }
+
+        [data-theme="dark"] {
+            --bg: linear-gradient(135deg, #0a0a0b 0%, #161618 100%);
+            --card: rgba(28, 28, 30, 0.98);
+            --text-main: #ffffff;
+            --text-sub: #adb5bd;
+            --border: rgba(255,255,255,0.1);
+            --btn-roblox: #ffffff;
+            --btn-roblox-text: #000000;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; transition: all 0.25s ease; }
+        
+        body { 
+            background: var(--bg); 
+            color: var(--text-main); 
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            /* Zajištění, aby obsah nebyl pod reklamou */
+            padding-bottom: 150px; 
+        }
+
+        .snow-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 1;
+            background-image: url('https://www.transparenttextures.com/patterns/snow.png');
+            opacity: 0.2;
+        }
+
+        /* Posunuto nahoru (padding zmenšen ze 30px na 10px) */
+        .container { max-width: 1000px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 10; }
+
+        nav { padding: 15px 0; display: flex; justify-content: space-between; align-items: center; }
+        
+        .theme-switch {
+            cursor: pointer; padding: 12px; border-radius: 50%;
+            background: var(--card); border: 1px solid var(--border);
+            display: flex; align-items: center; color: var(--text-main);
+        }
+
+        /* Hero sekce posunuta výš */
+        .hero { padding: 20px 0; text-align: center; }
+        
+        .modern-pid-logo {
+            display: inline-block;
+            background-color: var(--pid-red);
+            padding: 8px 35px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(227, 6, 19, 0.2);
+        }
+        .modern-pid-logo span {
+            color: white;
+            font-family: 'Syne', sans-serif;
+            font-size: 4rem;
+            font-weight: 800;
+            letter-spacing: -3px;
+            text-transform: lowercase;
+        }
+
+        .status-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: #28a745; color: white; padding: 6px 15px;
+            border-radius: 100px; font-size: 0.75rem; font-weight: 800; margin-bottom: 15px;
+        }
+
+        h1 { font-family: 'Syne', sans-serif; font-size: clamp(2rem, 7vw, 4rem); line-height: 1; margin-bottom: 20px; letter-spacing: -2px; }
+
+        .btn-box { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 30px 0; }
+        
+        .btn {
+            padding: 15px 32px; border-radius: 100px; text-decoration: none;
+            font-weight: 800; display: flex; align-items: center; gap: 10px;
+            font-size: 1rem;
+        }
+
+        .btn-discord { background: #5865F2; color: #ffffff !important; }
+        .btn-roblox { background: var(--btn-roblox); color: var(--btn-roblox-text) !important; }
+        
+        .btn:hover { transform: translateY(-4px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; padding-bottom: 30px; }
+        .card {
+            background: var(--card); backdrop-filter: blur(10px);
+            padding: 30px; border-radius: 25px; border: 1px solid var(--border);
+        }
+        .card h3 { margin-bottom: 20px; font-size: 1.4rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+        .card h3 i { color: var(--pid-red); }
+
+        .list { list-style: none; }
+        .list li { margin-bottom: 12px; display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text-sub); font-size: 0.95rem; }
+        .list li i { color: var(--pid-red); }
+
+        .tag-exeption {
+            background: var(--pid-red); color: white; padding: 2px 6px; 
+            border-radius: 5px; font-size: 0.6rem; margin-left: auto; text-transform: uppercase;
+        }
+
+        .credits {
+            margin-top: 20px;
+            padding: 20px;
+            background: var(--card);
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+        .credits p { font-weight: 700; color: var(--text-sub); font-size: 0.9rem; }
+        .credits span { color: var(--pid-red); }
+
+        /* Footer s extra odsazením odspodu kvůli reklamám hostingu */
+        footer { padding: 40px 0 60px 0; text-align: center; opacity: 0.6; font-weight: 700; font-size: 0.85rem; }
+    </style>
+</head>
+<body data-theme="light">
+
+    <div class="snow-overlay"></div>
+
+    <div class="container">
+        <nav>
+            <div style="font-weight: 900; font-size: 1.2rem;">CBS 2.0</div>
+            <div class="theme-switch" onclick="toggleTheme()">
+                <i data-lucide="moon" id="theme-icon"></i>
+            </div>
+        </nav>
+
+        <section class="hero">
+            <div class="status-badge">● NÁBOR PRÁVĚ PROBÍHÁ</div>
+            <br>
+            <div class="modern-pid-logo">
+                <span>pid</span>
+            </div>
+            
+            <h1>Snažíme se být<br><span style="color: var(--pid-red);">nejmodernější VDP.</span></h1>
+            <p style="margin: 0 auto; max-width: 600px; color: var(--text-sub); font-size: 1.1rem; font-weight: 600;">
+                Přidej se k elitě v Czech Bus Simulator 2.0.
+            </p>
+
+            <div class="btn-box">
+                <a href="https://discord.gg/nH3AXDKK2u" target="_blank" class="btn btn-discord">
+                    <i data-lucide="message-circle"></i> Discord
+                </a>
+                <a href="https://www.roblox.com/games/103592732494387/Czech-Bus-Simulator-2-0" target="_blank" class="btn btn-roblox">
+                    <i data-lucide="play-circle"></i> Hrát hru
+                </a>
+            </div>
+        </section>
+
+        <div class="grid">
+            <div class="card">
+                <h3><i data-lucide="scroll-text"></i> Podmínky</h3>
+                <ul class="list">
+                    <li><i data-lucide="check-circle"></i> Věk 12+ <span class="tag-exeption">Výjimka možná</span></li>
+                    <li><i data-lucide="check-circle"></i> Zvládnutí řízení v Robloxu</li>
+                    <li><i data-lucide="check-circle"></i> Znalost mapy a zastávek</li>
+                    <li><i data-lucide="check-circle"></i> Respekt a slušné chování</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3><i data-lucide="trending-up"></i> Co nabízíme</h3>
+                <ul class="list">
+                    <li><i data-lucide="star"></i> Kariérní růst a povýšení</li>
+                    <li><i data-lucide="star"></i> Reálné směny a JŘ</li>
+                    <li><i data-lucide="star"></i> Skvělá komunita řidičů</li>
+                    <li><i data-lucide="star"></i> Vánoční jízdy a eventy</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="credits">
+            <p>Velké poděkování <span>Matesovi</span> a <span>Michalovi</span> za vytvoření této skvělé hry!</p>
+        </div>
+
+        <footer>
+            © 2025 CBS 2.0 - PID | Šťastné a veselé Vánoce! ❄️
+        </footer>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('theme-icon');
+            const isLight = body.getAttribute('data-theme') === 'light';
+            
+            body.setAttribute('data-theme', isLight ? 'dark' : 'light');
+            icon.setAttribute('data-lucide', isLight ? 'sun' : 'moon');
+            
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
